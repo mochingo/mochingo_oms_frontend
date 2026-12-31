@@ -55,6 +55,8 @@ Backend (`mochingo_backend/.env`, all optional; `JWT_SECRET`, `MONGODB_URI` and 
 2. **Backend**: `npm ci`, `npm run build`, set the variables above and `NODE_ENV=production` (sign-in cookies are then sent over HTTPS only), restart. The existing APIs are unchanged.
 3. **First admin**: run the script once against the production database.
 4. **Website**: `npm ci`, set `VITE_API_URL`, `npm run build`, and host `dist/` as a static site over HTTPS. Send every unknown path to `index.html`, otherwise reloading `/orders/...` gives a 404. In nginx: `try_files $uri /index.html;`.
+   Do not let the host cache `index.html`, `sw.js` and `manifest.webmanifest` for long (`Cache-Control: no-cache`); files in `assets/` may be cached forever.
+   Employees can install the website as an app (account menu, *Install app*). This needs HTTPS. The app keeps its own files on the phone, never orders or customers, so it needs a connection to show and save data. After a new deployment it offers an *Update* button. The service worker is `pwa/sw.js`; the development server does not use it.
 5. **Domains**: put both under one domain, such as `oms.example.com` and `api.example.com`. On unrelated domains set `OMS_COOKIE_SAMESITE=none`; some browsers block such cookies, and people are then signed out on every reload.
 6. **Check**: sign in, reload the page (you must stay signed in), upload a file to an order and download it again.
 

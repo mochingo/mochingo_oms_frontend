@@ -8,5 +8,7 @@ export const queryClient = new QueryClient({
       // Asking again does not help when the server said no.
       retry: (count, err) => count < 2 && [0, 502, 503, 504].includes(apiError(err).status),
     },
+    // Without a connection a save fails at once and the form stays. It must not go out later by itself.
+    mutations: { networkMode: 'always' },
   },
 });

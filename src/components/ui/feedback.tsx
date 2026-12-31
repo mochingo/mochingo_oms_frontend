@@ -63,7 +63,7 @@ export const Modal = ({ title, onClose, children, footer, size = 'md', onSubmit 
         <IconButton label="Close" onClick={onClose}><X /></IconButton>
       </header>
       <div className="min-h-0 flex-1 space-y-4 overflow-y-auto px-6 pt-2 pb-6">{children}</div>
-      {footer && <footer className="flex flex-wrap justify-end gap-2 border-t border-line bg-cream px-6 py-3.5 max-sm:[&>button]:flex-1">{footer}</footer>}
+      {footer && <footer className="flex flex-wrap justify-end gap-2 border-t border-line bg-cream px-6 pt-3.5 pb-[max(0.875rem,env(safe-area-inset-bottom))] max-sm:[&>button]:flex-1">{footer}</footer>}
     </>
   );
   const box = 'flex max-h-[92dvh] flex-col md:max-h-[86dvh]';

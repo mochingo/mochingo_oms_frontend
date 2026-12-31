@@ -14,6 +14,7 @@ import { ROLES } from '@/lib/constants';
 import { plural, setTimeZone } from '@/lib/format';
 import { signOut } from '@/services/auth';
 import { useAuth, useCan } from '@/stores/auth.store';
+import { AppStatus, InstallApp } from './AppStatus';
 import { useNav } from './nav';
 import { QuickSearch } from './QuickSearch';
 
@@ -90,9 +91,12 @@ export const AppShell = () => {
         <div className="fixed inset-0 z-40 flex flex-col bg-ink pb-4 md:hidden" role="dialog" aria-label="Menu" aria-modal="true">
           <div className="mb-3 flex items-center justify-between px-4 py-3"><img src={logo} alt="mochingo." className="h-10" /><IconButton label="Close menu" className="text-oat hover:bg-oat/10 hover:text-oat" onClick={() => setMenu(false)}><X /></IconButton></div>
           <SideNav onPick={() => setMenu(false)} />
+          <InstallApp className="mx-3 flex h-12 items-center gap-3 rounded-control px-3 font-medium text-oat" />
         </div>
       )}
-      <header className="sticky top-0 z-20 flex h-16 items-center gap-1.5 bg-oat px-4 sm:px-6 md:h-20 md:pt-2 lg:px-10">
+      <div className="sticky top-0 z-20">
+      <AppStatus />
+      <header className="flex h-16 items-center gap-1.5 bg-oat px-4 sm:px-6 md:h-20 md:pt-2 lg:px-10">
         <Link to="/" className="md:hidden"><img src={monogram} alt="mochingo. home" className="-ml-2 h-9" /></Link>
         <button type="button" onClick={() => setSearching(true)} className="hidden h-10 w-full max-w-sm items-center gap-2.5 rounded-full bg-paper px-4 text-left text-muted ring-1 ring-line transition hover:ring-edge md:flex">
           <Search className="size-4" aria-hidden /><span className="flex-1 truncate">Search anything</span><kbd className="font-sans text-[13px]">Ctrl K</kbd>
@@ -105,10 +109,12 @@ export const AppShell = () => {
           <div className="flex items-center gap-3 border-b border-line p-4"><Avatar name={user.name} dark /><div className="min-w-0"><p className="truncate font-bold">{user.name}</p><p className="truncate text-sm text-muted">{user.email}</p><p className="text-sm text-muted">{ROLES[user.role]}</p></div></div>
           <div className="py-1.5">
             <Link to="/settings/account" className={menuItem}><KeyRound className="size-4 text-muted" />Change password</Link>
+            <InstallApp className={menuItem} />
             <button type="button" className={menuItem} onClick={() => void signOut().then(() => navigate('/login'))}><LogOut className="size-4 text-muted" />Sign out</button>
           </div>
         </Dropdown>
       </header>
+      </div>
       <main id="main" className={cn('mx-auto max-w-[1400px] px-4 pt-4 sm:px-6 lg:px-10', form ? 'xl:pb-16' : 'pb-28 md:pb-16')}><Suspense fallback={<PageSkeleton />}><Outlet /></Suspense></main>
       <nav aria-label="Quick" className={cn('fixed inset-x-0 bottom-0 z-20 flex border-t border-line bg-paper pb-[env(safe-area-inset-bottom)] md:hidden', form && 'hidden')}>
         {bottom.map(({ to, label, icon: Icon }, i) => (

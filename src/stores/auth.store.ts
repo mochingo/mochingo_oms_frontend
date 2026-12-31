@@ -5,7 +5,8 @@ interface AuthState {
   /** Kept in memory only. The refresh token is an httpOnly cookie that scripts cannot read. */
   token: string | null;
   user: SessionUser | null;
-  status: 'checking' | 'in' | 'out';
+  /** `offline`: the app was opened without a connection, so nobody knows yet whether the sign-in is still good. */
+  status: 'checking' | 'in' | 'out' | 'offline';
   setSession: (token: string, user: SessionUser) => void;
   clear: () => void;
 }

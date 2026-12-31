@@ -23,8 +23,9 @@ export const refreshSession = (): Promise<boolean> => {
       return true;
     })
     .catch((err: AxiosError) => {
-      // Offline or a restarting server is not a sign-out, unless the app has nothing to show yet.
-      if (err.response || useAuth.getState().status === 'checking') useAuth.getState().clear();
+      // Offline or a restarting server is not a sign-out.
+      if (err.response) useAuth.getState().clear();
+      else if (useAuth.getState().status === 'checking') useAuth.setState({ status: 'offline' });
       return false;
     })
     .finally(() => {

@@ -1,5 +1,6 @@
 import { QueryClientProvider } from '@tanstack/react-query';
-import { lazy, useEffect, type ComponentType } from 'react';
+import { WifiOff } from 'lucide-react';
+import { lazy, useEffect, useState, type ComponentType } from 'react';
 import { createBrowserRouter, Navigate, Outlet, RouterProvider, useRouteError } from 'react-router';
 import monogram from '@/assets/monogram-black.svg';
 import { AppShell } from '@/components/layout/AppShell';
@@ -41,10 +42,23 @@ const AccountPage = page(() => import('@/features/settings/SettingsPages'), 'Acc
 
 const Splash = () => <div className="grid min-h-dvh place-items-center" role="status" aria-label="Loading"><img src={monogram} alt="" className="h-20 animate-pulse" /></div>;
 
+/** Opened without a connection. Goes on by itself once it is back. */
+const Offline = () => {
+  const [busy, setBusy] = useState(false);
+  const retry = () => { setBusy(true); void refreshSession().finally(() => setBusy(false)); };
+  useEffect(() => {
+    const back = () => void refreshSession();
+    window.addEventListener('online', back);
+    return () => window.removeEventListener('online', back);
+  }, []);
+  return <div className="grid min-h-dvh place-items-center"><Empty icon={WifiOff} title="No connection" text="Orders are loaded from the server. Check your internet and try again." action={<Button busy={busy} onClick={retry}>Try again</Button>} /></div>;
+};
+
 /** Signed-in employees only. Everyone else goes to the sign-in page and comes back afterwards. */
 const Private = () => {
   const { status, user } = useAuth();
   if (status === 'checking') return <Splash />;
+  if (status === 'offline') return <Offline />;
   if (status === 'out') {
     const back = window.location.pathname + window.location.search;
     return <Navigate to={back === '/' ? '/login' : `/login?next=${encodeURIComponent(back)}`} replace />;
