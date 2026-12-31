@@ -1,0 +1,107 @@
+@import 'tailwindcss';
+
+@theme {
+  --font-sans: 'Satoshi', 'Inter', ui-sans-serif, system-ui, sans-serif;
+
+  /* Brand */
+  --color-oat: #f2ede7;
+  --color-ink: #000000;
+
+  /* Neutrals mixed from the two brand colours */
+  --color-paper: #ffffff;
+  --color-cream: #f9f6f2;
+  --color-line: #e7e1d8;
+  --color-edge: #cdc4b8;
+  --color-soft: #38332e;
+  --color-muted: #6b645c;
+  --color-coal: #1a1816;
+
+  /* States. Always shown with a word next to them. */
+  --color-good: #1f6b45;
+  --color-good-bg: #e2efe6;
+  --color-warn: #8a5300;
+  --color-warn-bg: #f8ead0;
+  --color-bad: #a82a1f;
+  --color-bad-bg: #f9e3df;
+  --color-info: #26547c;
+  --color-info-bg: #e1ebf3;
+  --color-craft: #6d4387;
+  --color-craft-bg: #eee4f3;
+
+  --radius-control: 0.625rem;
+  --radius-card: 1.125rem;
+  --shadow-card: 0 1px 0 rgb(56 51 46 / 0.04), 0 6px 20px -12px rgb(56 51 46 / 0.12);
+  --shadow-pop: 0 2px 6px rgb(26 24 22 / 0.08), 0 24px 60px -12px rgb(26 24 22 / 0.32);
+}
+
+@layer base {
+  html { -webkit-text-size-adjust: 100%; scroll-padding-top: 6rem; }
+  body { scrollbar-color: var(--color-edge) transparent; @apply bg-oat font-sans text-[15px] leading-normal text-ink antialiased; }
+  button:not(:disabled), select, summary, label[for] { cursor: pointer; }
+  :focus-visible { outline: 2px solid var(--color-ink); outline-offset: 2px; }
+  ::selection { background: var(--color-ink); color: var(--color-oat); }
+  input[type='number']::-webkit-inner-spin-button { appearance: none; }
+  input[type='number'] { appearance: textfield; }
+  dialog::backdrop { background: rgb(26 24 22 / 0.5); backdrop-filter: blur(3px); }
+  h1, h2, h3 { text-wrap: balance; }
+}
+
+/* A small link that still takes a finger: the area around it counts as the link. */
+@utility tap { position: relative; &::after { content: ''; position: absolute; inset: -11px -8px; } }
+@utility num { font-variant-numeric: tabular-nums; }
+/* Large amounts and page titles: Satoshi set tight, so figures read as one shape. */
+@utility display { font-weight: 700; letter-spacing: -0.035em; line-height: 1.08; }
+@utility pick {
+  appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='none' stroke='%236b645c' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m4 6 4 4 4-4'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 0.7rem center;
+}
+
+/* Where the browser lets us, the open list is ours too. It stays a real select: typing jumps to an entry, arrow keys work,
+   and phones that cannot do this show their own picker. */
+@supports (appearance: base-select) {
+  .pick, .pick::picker(select) { appearance: base-select; }
+  .pick { display: block; overflow: clip; text-align: left; text-overflow: ellipsis; white-space: nowrap; line-height: calc(2.75rem - 2px); }
+  .pick.h-9 { line-height: calc(2.25rem - 2px); }
+  @media (width >= 48rem) { .pick { line-height: calc(2.5rem - 2px); } }
+  .pick::picker-icon { display: none; }
+  .pick:open { border-color: var(--color-ink); box-shadow: 0 0 0 3px rgb(0 0 0 / 0.08); }
+  .pick::picker(select) {
+    box-sizing: border-box; min-width: max(anchor-size(width), 11rem); max-width: min(24rem, calc(100vw - 1.5rem)); max-height: min(21rem, 60dvh); margin-block: 0.375rem; padding: 0.375rem;
+    border: 1px solid var(--color-line); border-radius: var(--radius-card); background: var(--color-paper); color: var(--color-ink); box-shadow: var(--shadow-pop);
+    overflow-y: auto; scrollbar-width: thin; scrollbar-color: var(--color-edge) transparent;
+    position-try-fallbacks: flip-block, flip-inline, flip-block flip-inline;
+  }
+  .pick option { display: flex; align-items: center; gap: 0.75rem; min-height: 2.75rem; padding: 0.375rem 0.75rem; border-radius: var(--radius-control); font-size: 15px; line-height: 1.3; white-space: normal; text-transform: none; outline: none; cursor: pointer; }
+  @media (width >= 48rem) { .pick option { min-height: 2.375rem; } }
+  .pick option:hover, .pick option:focus-visible { background: var(--color-oat); }
+  .pick option:checked { background: var(--color-cream); font-weight: 700; }
+  .pick option:checked:is(:hover, :focus-visible) { background: var(--color-oat); }
+  .pick option:disabled { color: var(--color-muted); opacity: 0.6; cursor: default; }
+  .pick option::checkmark { order: 1; margin-left: auto; content: ''; width: 0.4rem; height: 0.7rem; flex: none; border: solid var(--color-ink); border-width: 0 2px 2px 0; transform: translateY(-1px) rotate(45deg); }
+}
+
+/* The page is an oat sheet lying in a black frame. The frame stays put while the sheet scrolls. */
+@media (width >= 48rem) {
+  html:has(.app-frame) { background: var(--color-ink); scrollbar-color: #57514a var(--color-ink); }
+  .app-frame { position: fixed; inset: 0.5rem 0.5rem 0.5rem 15rem; border-radius: 1.25rem; box-shadow: 0 0 0 1.25rem var(--color-ink); clip-path: inset(-0.5rem -0.5rem -0.5rem -2px); pointer-events: none; z-index: 25; }
+}
+
+/* Printing address labels: only the labels go to the printer. They are kept beside the screen so that the text can be fitted first. */
+.print-labels { position: fixed; top: 0; left: -1000mm; }
+.print-page { overflow: hidden; background: #fff; color: #000; }
+@media print {
+  html:has(.print-labels), html:has(.print-labels) body { background: #fff !important; min-height: 0; }
+  body:has(> .print-labels) > :not(.print-labels) { display: none !important; }
+  .print-labels { position: static; }
+  .print-page:not(:last-child) { break-after: page; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .rise { animation: rise 0.22s cubic-bezier(0.2, 0.8, 0.2, 1); }
+  @keyframes rise { from { opacity: 0; transform: translateY(6px); } }
+}
+@media (prefers-reduced-motion: reduce) {
+  * { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+}
